@@ -77,7 +77,9 @@ public class BookingApp extends JFrame {
     private void refreshBookings() {
         listModel.clear();
         List<DatePeriod> allBookings = store.getBookings();
-        List<DatePeriod> visibleBookings = allBookings;
+        List<DatePeriod> visibleBookings = allBookings.stream()
+                .sorted((first, second) -> Integer.compare(first.getStartHour(), second.getStartHour()))
+                .toList();
         if (morningOnly.isSelected()) {
             visibleBookings = visibleBookings.stream()
                     .filter(booking -> booking.getStartHour() < 12)
