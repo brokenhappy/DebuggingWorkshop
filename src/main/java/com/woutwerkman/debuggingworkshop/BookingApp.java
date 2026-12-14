@@ -5,7 +5,7 @@ import java.awt.FlowLayout;
 import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -23,7 +23,9 @@ public class BookingApp extends JFrame {
     private final JList<DatePeriod> bookingList = new JList<>(listModel);
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
     private final JSpinner endHour = new JSpinner(new SpinnerNumberModel(10, 1, 24, 1));
-    private final JCheckBox morningOnly = new JCheckBox("Morning starts only");
+    private final JComboBox<String> timeFilter = new JComboBox<>(new String[] {
+            "All bookings", "Morning starts", "Afternoon starts"
+    });
     private final JLabel count = new JLabel("Showing 0 of 0 bookings · 0 hours");
     private final JLabel message = new JLabel("Choose whole hours for a booking.");
 
@@ -44,8 +46,8 @@ public class BookingApp extends JFrame {
         remove.addActionListener(event -> removeBooking());
         entry.add(remove);
         JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        morningOnly.addActionListener(event -> refreshBookings());
-        options.add(morningOnly);
+        timeFilter.addActionListener(event -> refreshBookings());
+        options.add(timeFilter);
         options.add(count);
         JButton clear = new JButton("Clear all");
         clear.addActionListener(event -> clearBookings());
@@ -80,9 +82,13 @@ public class BookingApp extends JFrame {
         List<DatePeriod> visibleBookings = allBookings.stream()
                 .sorted((first, second) -> Integer.compare(first.getStartHour(), second.getStartHour()))
                 .toList();
-        if (morningOnly.isSelected()) {
+        if (timeFilter.getSelectedIndex() == 1) {
             visibleBookings = visibleBookings.stream()
                     .filter(booking -> booking.getStartHour() < 12)
+                    .toList();
+        } else if (timeFilter.getSelectedIndex() == 2) {
+            visibleBookings = visibleBookings.stream()
+                    .filter(booking -> booking.getStartHour() >= 12)
                     .toList();
         }
         for (DatePeriod booking : visibleBookings) {
