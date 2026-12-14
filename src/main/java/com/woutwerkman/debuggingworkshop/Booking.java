@@ -19,11 +19,7 @@ public final class Booking {
     }
 
     public boolean overlaps(Booking existing) {
-        int requestedStart = startHour;
-        int requestedEnd = endHour;
-        int existingStart = existing.startHour;
-        int existingEnd = existing.endHour;
-        return requestedStart < existingEnd && existingStart <= requestedEnd;
+        return startHour < existing.endHour && existing.startHour <= endHour;
     }
 
     @Override
