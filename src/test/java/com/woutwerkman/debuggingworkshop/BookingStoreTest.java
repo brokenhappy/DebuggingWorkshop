@@ -25,4 +25,13 @@ class BookingStoreTest {
         assertFalse(store.addBooking(10, 12));
         assertEquals(1, store.getBookings().size());
     }
+
+    @Test
+    void requestEndingAtExistingStartIsAllowed() {
+        BookingStore store = new BookingStore();
+        assertTrue(store.addBooking(11, 12));
+
+        assertTrue(store.addBooking(10, 11));
+        assertEquals(2, store.getBookings().size());
+    }
 }
