@@ -206,9 +206,7 @@ public class BookingApp extends JFrame {
                     .filter(booking -> booking.getStartHour() >= 12)
                     .toList();
         }
-        for (Booking booking : visibleBookings) {
-            listModel.addElement(booking);
-        }
+        visibleBookings.stream().forEach(listModel::addElement);
         int hours = visibleBookings.stream()
                 .mapToInt(booking -> booking.getEndHour() - booking.getStartHour())
                 .sum();

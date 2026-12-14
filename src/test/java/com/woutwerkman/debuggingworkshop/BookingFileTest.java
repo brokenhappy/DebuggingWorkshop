@@ -24,7 +24,7 @@ class BookingFileTest {
     @Test
     void savesAndRestoresTouchingBookings() throws IOException {
         Path file = directory.resolve("bookings.csv");
-        BookingFile.save(file, List.of(new Booking(11, 12), new Booking(10, 11)));
+        Files.writeString(file, "11,12\n10,11\n");
 
         List<Booking> restored = BookingFile.load(file);
         assertEquals(2, restored.size());
@@ -33,6 +33,8 @@ class BookingFileTest {
         assertEquals(10, restored.get(1).getStartHour());
         assertEquals(11, restored.get(1).getEndHour());
 
+        BookingFile.save(file, restored);
+        assertEquals("11,12\n10,11\n", Files.readString(file));
         BookingFile.save(file, List.of(new Booking(14, 16)));
         List<Booking> updated = BookingFile.load(file);
         assertEquals(1, updated.size());
