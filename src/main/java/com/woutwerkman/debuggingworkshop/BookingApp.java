@@ -99,6 +99,7 @@ public class BookingApp extends JFrame {
         add.addActionListener(event -> addBooking());
         entry.add(add);
         JButton location = new JButton("Save location");
+        location.setToolTipText("Show the file used to save bookings");
         location.addActionListener(event -> JOptionPane.showMessageDialog(this,
                 "Bookings are saved to:\n" + bookingFile, "Save location", JOptionPane.INFORMATION_MESSAGE));
         entry.add(location);
