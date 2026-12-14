@@ -31,8 +31,8 @@ import javax.swing.SwingUtilities;
 public class BookingApp extends JFrame {
     private final BookingStore store;
     private final Path bookingFile;
-    private final DefaultListModel<DatePeriod> listModel = new DefaultListModel<>();
-    private final JList<DatePeriod> bookingList = new JList<>(listModel);
+    private final DefaultListModel<Booking> listModel = new DefaultListModel<>();
+    private final JList<Booking> bookingList = new JList<>(listModel);
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
     private final JSpinner endHour = new JSpinner(new SpinnerNumberModel(10, 1, 24, 1));
     private final JComboBox<String> timeFilter = new JComboBox<>(new String[] {
@@ -193,8 +193,8 @@ public class BookingApp extends JFrame {
 
     private void refreshBookings() {
         listModel.clear();
-        List<DatePeriod> allBookings = store.getBookings();
-        List<DatePeriod> visibleBookings = allBookings.stream()
+        List<Booking> allBookings = store.getBookings();
+        List<Booking> visibleBookings = allBookings.stream()
                 .sorted((first, second) -> Integer.compare(first.getStartHour(), second.getStartHour()))
                 .toList();
         if (timeFilter.getSelectedIndex() == 1) {
@@ -206,7 +206,7 @@ public class BookingApp extends JFrame {
                     .filter(booking -> booking.getStartHour() >= 12)
                     .toList();
         }
-        for (DatePeriod booking : visibleBookings) {
+        for (Booking booking : visibleBookings) {
             listModel.addElement(booking);
         }
         int hours = visibleBookings.stream()
@@ -218,7 +218,7 @@ public class BookingApp extends JFrame {
     }
 
     private void removeBooking() {
-        DatePeriod selected = bookingList.getSelectedValue();
+        Booking selected = bookingList.getSelectedValue();
         if (selected == null) {
             showMessage("Select a booking to remove.", true);
             return;
