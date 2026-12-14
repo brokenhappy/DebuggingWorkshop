@@ -21,7 +21,9 @@ public class BookingStore {
             return false;
         }
 
-        boolean overlaps = bookings.stream().anyMatch(requested::overlaps);
+        boolean overlaps = bookings
+            .stream()
+            .anyMatch(requested::overlaps);
         if (overlaps) {
             return false;
         }
