@@ -17,7 +17,7 @@ public class BookingStore {
     // Returns true only when the booking was added.
     public boolean addBooking(Booking requested) {
         if (requested == null) return false;
-        if (requested.getStartHour() < 0 || requested.getEndHour() > 24 || requested.getStartHour() >= requested.getEndHour()) {
+        if (requested.getStartHour() < 0 || requested.getEndHour() > 24 && requested.getStartHour() >= requested.getEndHour()) {
             return false;
         }
 
