@@ -1,9 +1,13 @@
 package com.woutwerkman.debuggingworkshop;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.util.List;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -35,17 +39,40 @@ public class BookingApp extends JFrame {
         super("Study room bookings");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(0, 16));
+        Color background = new Color(245, 247, 251);
+        Color ink = new Color(27, 38, 59);
+        Color muted = new Color(91, 107, 130);
+        Color border = new Color(218, 226, 237);
+        getContentPane().setBackground(background);
 
         JPanel header = new JPanel();
+        header.setOpaque(false);
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.add(new JLabel("STUDY SPACE"));
-        header.add(new JLabel("Room bookings"));
-        header.add(new JLabel("Plan your day, one hour at a time."));
+        JLabel eyebrow = new JLabel("STUDY SPACE");
+        eyebrow.setFont(eyebrow.getFont().deriveFont(Font.BOLD, 11f));
+        eyebrow.setForeground(new Color(69, 89, 190));
+        JLabel title = new JLabel("Room bookings");
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 27f));
+        title.setForeground(ink);
+        JLabel subtitle = new JLabel("Plan your day, one hour at a time.");
+        subtitle.setForeground(muted);
+        header.add(eyebrow);
+        header.add(Box.createVerticalStrut(4));
+        header.add(title);
+        header.add(Box.createVerticalStrut(4));
+        header.add(subtitle);
 
         JPanel entry = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        entry.add(new JLabel("Start"));
+        entry.setBackground(Color.WHITE);
+        entry.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(border), BorderFactory.createEmptyBorder(10, 10, 10, 10)));
+        JLabel startLabel = new JLabel("Start");
+        startLabel.setLabelFor(startHour);
+        entry.add(startLabel);
         entry.add(startHour);
-        entry.add(new JLabel("End"));
+        JLabel endLabel = new JLabel("End");
+        endLabel.setLabelFor(endHour);
+        entry.add(endLabel);
         entry.add(endHour);
         JButton add = new JButton("Add booking");
         add.addActionListener(event -> addBooking());
@@ -53,16 +80,23 @@ public class BookingApp extends JFrame {
         getRootPane().setDefaultButton(add);
 
         JPanel top = new JPanel(new BorderLayout(0, 16));
+        top.setOpaque(false);
         top.add(header, BorderLayout.NORTH);
         top.add(entry, BorderLayout.SOUTH);
         add(top, BorderLayout.NORTH);
 
         JPanel listHeading = new JPanel(new BorderLayout());
-        listHeading.add(new JLabel("Bookings"), BorderLayout.WEST);
+        listHeading.setOpaque(false);
+        JLabel listTitle = new JLabel("Bookings");
+        listTitle.setFont(listTitle.getFont().deriveFont(Font.BOLD, 16f));
+        listTitle.setForeground(ink);
+        listHeading.add(listTitle, BorderLayout.WEST);
+        timeFilter.getAccessibleContext().setAccessibleName("Filter bookings by start time");
         timeFilter.addActionListener(event -> refreshBookings());
         listHeading.add(timeFilter, BorderLayout.EAST);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actions.setOpaque(false);
         JButton remove = new JButton("Remove selected");
         remove.addActionListener(event -> removeBooking());
         actions.add(remove);
@@ -74,19 +108,33 @@ public class BookingApp extends JFrame {
         actions.add(examples);
 
         JPanel listFooter = new JPanel(new BorderLayout(0, 8));
+        listFooter.setOpaque(false);
+        count.setForeground(muted);
         listFooter.add(count, BorderLayout.NORTH);
         listFooter.add(actions, BorderLayout.SOUTH);
 
         JPanel bookings = new JPanel(new BorderLayout(0, 8));
+        bookings.setOpaque(false);
         bookings.add(listHeading, BorderLayout.NORTH);
-        bookings.add(new JScrollPane(bookingList), BorderLayout.CENTER);
+        bookingList.setBackground(Color.WHITE);
+        bookingList.setForeground(ink);
+        bookingList.setSelectionBackground(new Color(224, 232, 255));
+        bookingList.setSelectionForeground(ink);
+        bookingList.setFont(bookingList.getFont().deriveFont(15f));
+        bookingList.setFixedCellHeight(42);
+        bookingList.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
+        JScrollPane listScroll = new JScrollPane(bookingList);
+        listScroll.setBorder(BorderFactory.createLineBorder(border));
+        bookings.add(listScroll, BorderLayout.CENTER);
         bookings.add(listFooter, BorderLayout.SOUTH);
         add(bookings, BorderLayout.CENTER);
 
         getRootPane().setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        message.setForeground(muted);
         add(message, BorderLayout.SOUTH);
 
         setSize(720, 560);
+        setMinimumSize(new Dimension(620, 520));
         setLocationRelativeTo(null);
     }
 
