@@ -65,6 +65,7 @@ class BookingFile {
         if (start < 0 || end > 24 || start >= end) {
             throw new IOException("Booking hours must be between 0 and 24, with start before end");
         }
+        // File validation stays correct in every intentional workshop demo state.
         boolean overlaps = existing.stream().anyMatch(other ->
                 start < other.getEndHour() && other.getStartHour() < end);
         if (overlaps) {

@@ -10,7 +10,6 @@ public class BookingStore {
     public BookingStore() {
     }
 
-    // The file loader has already checked these saved bookings.
     BookingStore(List<Booking> savedBookings) {
         bookings.addAll(savedBookings);
     }
@@ -18,17 +17,11 @@ public class BookingStore {
     // Returns true only when the booking was added.
     public boolean addBooking(Booking requested) {
         if (requested == null) return false;
-        int requestedStart = requested.getStartHour();
-        int requestedEnd = requested.getEndHour();
-        if (requestedStart < 0 || requestedEnd > 24 || requestedStart >= requestedEnd) {
+        if (requested.getStartHour() < 0 || requested.getEndHour() > 24 || requested.getStartHour() >= requested.getEndHour()) {
             return false;
         }
 
-        boolean overlaps = bookings.stream().anyMatch(existing -> {
-            int existingStart = existing.getStartHour();
-            int existingEnd = existing.getEndHour();
-            return requestedStart < existingEnd && existingStart <= requestedEnd;
-        });
+        boolean overlaps = bookings.stream().anyMatch(requested::overlaps);
         if (overlaps) {
             return false;
         }
