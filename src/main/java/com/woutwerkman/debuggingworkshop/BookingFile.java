@@ -11,8 +11,8 @@ import java.util.List;
 
 /** Reads and writes one start,end pair per line. */
 class BookingFile {
-    static List<DatePeriod> load(Path file) throws IOException {
-        List<DatePeriod> bookings = new ArrayList<>();
+    static List<Booking> load(Path file) throws IOException {
+        List<Booking> bookings = new ArrayList<>();
         if (Files.notExists(file)) {
             return bookings;
         }
@@ -24,7 +24,7 @@ class BookingFile {
                 throw new IOException("Invalid booking on line " + (i + 1));
             }
             try {
-                DatePeriod booking = new DatePeriod(Integer.parseInt(hours[0].trim()),
+                Booking booking = new Booking(Integer.parseInt(hours[0].trim()),
                         Integer.parseInt(hours[1].trim()));
                 checkBooking(booking, bookings);
                 bookings.add(booking);
@@ -35,10 +35,10 @@ class BookingFile {
         return bookings;
     }
 
-    static void save(Path file, List<DatePeriod> bookings) throws IOException {
+    static void save(Path file, List<Booking> bookings) throws IOException {
         StringBuilder text = new StringBuilder();
-        List<DatePeriod> checked = new ArrayList<>();
-        for (DatePeriod booking : bookings) {
+        List<Booking> checked = new ArrayList<>();
+        for (Booking booking : bookings) {
             checkBooking(booking, checked);
             checked.add(booking);
             text.append(booking.getStartHour()).append(',').append(booking.getEndHour()).append('\n');
@@ -59,13 +59,13 @@ class BookingFile {
         }
     }
 
-    private static void checkBooking(DatePeriod booking, List<DatePeriod> existing) throws IOException {
+    private static void checkBooking(Booking booking, List<Booking> existing) throws IOException {
         int start = booking.getStartHour();
         int end = booking.getEndHour();
         if (start < 0 || end > 24 || start >= end) {
             throw new IOException("Booking hours must be between 0 and 24, with start before end");
         }
-        for (DatePeriod other : existing) {
+        for (Booking other : existing) {
             if (start < other.getEndHour() && other.getStartHour() < end) {
                 throw new IOException("Saved bookings overlap");
             }
