@@ -18,6 +18,14 @@ public final class Booking {
         return endHour;
     }
 
+    public boolean overlaps(Booking existing) {
+        int requestedStart = startHour;
+        int requestedEnd = endHour;
+        int existingStart = existing.startHour;
+        int existingEnd = existing.endHour;
+        return requestedStart < existingEnd && existingStart <= requestedEnd;
+    }
+
     @Override
     public String toString() {
         return String.format("%02d:00 - %02d:00", startHour, endHour);
