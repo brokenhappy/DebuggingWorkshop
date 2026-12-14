@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.text.ParseException;
 import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -139,13 +140,24 @@ public class BookingApp extends JFrame {
     }
 
     private void addBooking() {
+        try {
+            startHour.commitEdit();
+            endHour.commitEdit();
+        } catch (ParseException exception) {
+            message.setText("Enter valid whole hours before adding a booking.");
+            return;
+        }
         int start = (Integer) startHour.getValue();
         int end = (Integer) endHour.getValue();
+        if (start < 0 || end > 24 || start >= end) {
+            message.setText("Choose a start before the end, between 0 and 24.");
+            return;
+        }
         if (store.addBooking(start, end)) {
             message.setText("Booking added.");
             refreshBookings();
         } else {
-            message.setText("Booking rejected: check the hours and overlaps.");
+            message.setText("Booking rejected: that time conflicts with an existing booking.");
         }
     }
 
