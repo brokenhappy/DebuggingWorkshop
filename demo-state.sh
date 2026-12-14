@@ -15,6 +15,6 @@ case "${1:-}" in
 esac
 
 mkdir -p src/main/java/com/woutwerkman/debuggingworkshop src/test/java/com/woutwerkman/debuggingworkshop
-cp "demo-states/$code.java.txt" src/main/java/com/woutwerkman/debuggingworkshop/BookingStore.java
+cp "demo-states/$code.java.txt" src/main/java/com/woutwerkman/debuggingworkshop/Booking.java
 cp "demo-states/$tests-test.java.txt" src/test/java/com/woutwerkman/debuggingworkshop/BookingStoreTest.java
 echo "Loaded $1. Active Java files were replaced."
