@@ -1,5 +1,7 @@
 # Study room bookings: lecture demo
 
+[![Java tests](https://github.com/brokenhappy/DebuggingWorkshop/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/brokenhappy/DebuggingWorkshop/actions/workflows/tests.yml)
+
 A small Java desktop app and Maven/JUnit exercise for the TUM Introduction to Programming (CIT5230000) guest lecture, 14 December 2026 at 17:00. Students can participate from the projected screen; only the presenter needs the project.
 
 Open `pom.xml` as a Maven project in IntelliJ IDEA, select a JDK 17 or newer and language level 17, and allow Maven to import its dependencies. The existing IDE settings may initially request JDK 26. From the project root, run:
