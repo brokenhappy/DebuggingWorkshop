@@ -29,4 +29,8 @@ public class BookingStore {
     public List<DatePeriod> getBookings() {
         return new ArrayList<>(bookings);
     }
+
+    public boolean removeBooking(DatePeriod booking) {
+        return bookings.remove(booking);
+    }
 }
