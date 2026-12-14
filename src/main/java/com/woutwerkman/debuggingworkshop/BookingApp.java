@@ -5,6 +5,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.text.ParseException;
 import java.util.List;
 import javax.swing.BorderFactory;
@@ -23,9 +25,10 @@ import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 
-/** A small desktop view of the in-memory booking store. */
+/** A small desktop view of the booking store. */
 public class BookingApp extends JFrame {
-    private final BookingStore store = new BookingStore();
+    private final BookingStore store;
+    private final Path bookingFile;
     private final DefaultListModel<DatePeriod> listModel = new DefaultListModel<>();
     private final JList<DatePeriod> bookingList = new JList<>(listModel);
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
@@ -35,9 +38,18 @@ public class BookingApp extends JFrame {
     });
     private final JLabel count = new JLabel("Showing 0 of 0 bookings · 0 hours");
     private final JLabel message = new JLabel("Choose whole hours for a booking.");
+    private final JLabel saveStatus = new JLabel("No unsaved changes");
+    private final JButton save = new JButton("Save changes");
+    private boolean unsavedChanges;
 
-    public BookingApp() {
+    public BookingApp() throws IOException {
+        this(defaultBookingFile());
+    }
+
+    public BookingApp(Path file) throws IOException {
         super("Study room bookings");
+        bookingFile = file.toAbsolutePath();
+        store = new BookingStore(BookingFile.load(bookingFile));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(0, 16));
         Color background = new Color(245, 247, 251);
@@ -98,6 +110,9 @@ public class BookingApp extends JFrame {
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actions.setOpaque(false);
+        save.setEnabled(false);
+        save.addActionListener(event -> saveChanges());
+        actions.add(save);
         JButton remove = new JButton("Remove selected");
         remove.addActionListener(event -> removeBooking());
         actions.add(remove);
@@ -132,11 +147,17 @@ public class BookingApp extends JFrame {
 
         getRootPane().setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
         message.setForeground(muted);
-        add(message, BorderLayout.SOUTH);
+        saveStatus.setForeground(muted);
+        JPanel footer = new JPanel(new BorderLayout(8, 0));
+        footer.setOpaque(false);
+        footer.add(message, BorderLayout.CENTER);
+        footer.add(saveStatus, BorderLayout.EAST);
+        add(footer, BorderLayout.SOUTH);
 
         setSize(720, 560);
         setMinimumSize(new Dimension(620, 520));
         setLocationRelativeTo(null);
+        refreshBookings();
     }
 
     private void addBooking() {
@@ -154,6 +175,7 @@ public class BookingApp extends JFrame {
             return;
         }
         if (store.addBooking(start, end)) {
+            setUnsavedChanges(true);
             showMessage("Booking added.", false);
             refreshBookings();
         } else {
@@ -194,6 +216,7 @@ public class BookingApp extends JFrame {
             return;
         }
         store.removeBooking(selected);
+        setUnsavedChanges(true);
         refreshBookings();
         showMessage("Booking removed.", false);
     }
@@ -203,15 +226,21 @@ public class BookingApp extends JFrame {
         if (store.addBooking(9, 10)) added++;
         if (store.addBooking(11, 12)) added++;
         if (store.addBooking(14, 16)) added++;
+        if (added > 0) setUnsavedChanges(true);
         refreshBookings();
         showMessage("Added " + added + " of 3 example bookings.", false);
     }
 
     private void clearBookings() {
+        if (store.getBookings().isEmpty()) {
+            showMessage("There are no bookings to clear.", false);
+            return;
+        }
         int answer = JOptionPane.showConfirmDialog(this, "Remove all bookings?",
                 "Clear bookings", JOptionPane.YES_NO_OPTION);
         if (answer == JOptionPane.YES_OPTION) {
             store.clearBookings();
+            setUnsavedChanges(true);
             refreshBookings();
             showMessage("All bookings removed.", false);
         }
@@ -222,7 +251,41 @@ public class BookingApp extends JFrame {
         message.setForeground(problem ? new Color(174, 45, 54) : new Color(91, 107, 130));
     }
 
+    private void setUnsavedChanges(boolean unsaved) {
+        unsavedChanges = unsaved;
+        save.setEnabled(unsaved);
+        saveStatus.setText(unsaved ? "Unsaved changes" : "No unsaved changes");
+    }
+
+    private boolean saveChanges() {
+        try {
+            BookingFile.save(bookingFile, store.getBookings());
+            setUnsavedChanges(false);
+            showMessage("Changes saved.", false);
+            return true;
+        } catch (IOException exception) {
+            showMessage("Could not save changes.", true);
+            JOptionPane.showMessageDialog(this, "Could not save bookings to " + bookingFile
+                    + ".\n" + exception.getMessage(), "Save failed", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    private static Path defaultBookingFile() {
+        String defaultPath = Path.of(System.getProperty("user.home"), ".study-room-bookings.csv").toString();
+        return Path.of(System.getProperty("booking.file", defaultPath));
+    }
+
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new BookingApp().setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            Path file = defaultBookingFile();
+            try {
+                new BookingApp(file).setVisible(true);
+            } catch (IOException exception) {
+                JOptionPane.showMessageDialog(null, "Could not load bookings from " + file
+                        + ". The saved file was not changed.\n" + exception.getMessage(),
+                        "Load failed", JOptionPane.ERROR_MESSAGE);
+            }
+        });
     }
 }
