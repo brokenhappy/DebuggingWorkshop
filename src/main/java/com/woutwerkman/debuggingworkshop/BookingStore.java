@@ -33,4 +33,8 @@ public class BookingStore {
     public boolean removeBooking(DatePeriod booking) {
         return bookings.remove(booking);
     }
+
+    public void clearBookings() {
+        bookings.clear();
+    }
 }
