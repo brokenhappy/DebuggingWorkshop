@@ -3,6 +3,8 @@ package com.woutwerkman.debuggingworkshop;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.util.List;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -32,39 +34,59 @@ public class BookingApp extends JFrame {
     public BookingApp() {
         super("Study room bookings");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout(8, 8));
+        setLayout(new BorderLayout(0, 16));
 
-        JPanel entry = new JPanel(new FlowLayout());
-        entry.add(new JLabel("Start:"));
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.add(new JLabel("STUDY SPACE"));
+        header.add(new JLabel("Room bookings"));
+        header.add(new JLabel("Plan your day, one hour at a time."));
+
+        JPanel entry = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        entry.add(new JLabel("Start"));
         entry.add(startHour);
-        entry.add(new JLabel("End:"));
+        entry.add(new JLabel("End"));
         entry.add(endHour);
         JButton add = new JButton("Add booking");
         add.addActionListener(event -> addBooking());
         entry.add(add);
+        getRootPane().setDefaultButton(add);
+
+        JPanel top = new JPanel(new BorderLayout(0, 16));
+        top.add(header, BorderLayout.NORTH);
+        top.add(entry, BorderLayout.SOUTH);
+        add(top, BorderLayout.NORTH);
+
+        JPanel listHeading = new JPanel(new BorderLayout());
+        listHeading.add(new JLabel("Bookings"), BorderLayout.WEST);
+        timeFilter.addActionListener(event -> refreshBookings());
+        listHeading.add(timeFilter, BorderLayout.EAST);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         JButton remove = new JButton("Remove selected");
         remove.addActionListener(event -> removeBooking());
-        entry.add(remove);
-        JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        timeFilter.addActionListener(event -> refreshBookings());
-        options.add(timeFilter);
-        options.add(count);
+        actions.add(remove);
         JButton clear = new JButton("Clear all");
         clear.addActionListener(event -> clearBookings());
-        options.add(clear);
+        actions.add(clear);
         JButton examples = new JButton("Add examples");
         examples.addActionListener(event -> addExamples());
-        options.add(examples);
+        actions.add(examples);
 
-        JPanel controls = new JPanel(new BorderLayout());
-        controls.add(entry, BorderLayout.NORTH);
-        controls.add(options, BorderLayout.SOUTH);
-        add(controls, BorderLayout.NORTH);
+        JPanel listFooter = new JPanel(new BorderLayout(0, 8));
+        listFooter.add(count, BorderLayout.NORTH);
+        listFooter.add(actions, BorderLayout.SOUTH);
 
-        add(new JScrollPane(bookingList), BorderLayout.CENTER);
+        JPanel bookings = new JPanel(new BorderLayout(0, 8));
+        bookings.add(listHeading, BorderLayout.NORTH);
+        bookings.add(new JScrollPane(bookingList), BorderLayout.CENTER);
+        bookings.add(listFooter, BorderLayout.SOUTH);
+        add(bookings, BorderLayout.CENTER);
+
+        getRootPane().setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
         add(message, BorderLayout.SOUTH);
 
-        setSize(520, 360);
+        setSize(720, 560);
         setLocationRelativeTo(null);
     }
 
