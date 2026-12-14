@@ -20,3 +20,5 @@ java -Dbooking.file=/tmp/tum-room-demo.csv -cp target/classes com.woutwerkman.de
 ```
 
 The checkout starts with the proposed **partial patch** and a passing starter suite. It intentionally still rejects one valid back-to-back booking: use [PRESENTER.md](PRESENTER.md) for the exercise and the four selectable states.
+
+The project uses [GitHub issues](https://github.com/brokenhappy/DebuggingWorkshop/issues) and [pull requests](https://github.com/brokenhappy/DebuggingWorkshop/pulls). GitHub Actions runs `mvn test` on pushes and pull requests.
