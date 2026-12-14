@@ -34,4 +34,13 @@ class BookingStoreTest {
         assertTrue(store.addBooking(10, 11));
         assertEquals(2, store.getBookings().size());
     }
+
+    @Test
+    void requestInsideExistingBookingIsRejected() {
+        BookingStore store = new BookingStore();
+        assertTrue(store.addBooking(9, 12));
+
+        assertFalse(store.addBooking(10, 11));
+        assertEquals(1, store.getBookings().size());
+    }
 }
