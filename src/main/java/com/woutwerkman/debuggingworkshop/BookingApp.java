@@ -52,6 +52,9 @@ public class BookingApp extends JFrame {
         JButton clear = new JButton("Clear all");
         clear.addActionListener(event -> clearBookings());
         options.add(clear);
+        JButton examples = new JButton("Add examples");
+        examples.addActionListener(event -> addExamples());
+        options.add(examples);
 
         JPanel controls = new JPanel(new BorderLayout());
         controls.add(entry, BorderLayout.NORTH);
@@ -110,6 +113,15 @@ public class BookingApp extends JFrame {
         store.removeBooking(selected);
         refreshBookings();
         message.setText("Booking removed.");
+    }
+
+    private void addExamples() {
+        int added = 0;
+        if (store.addBooking(9, 10)) added++;
+        if (store.addBooking(11, 12)) added++;
+        if (store.addBooking(14, 16)) added++;
+        refreshBookings();
+        message.setText("Added " + added + " of 3 example bookings.");
     }
 
     private void clearBookings() {
