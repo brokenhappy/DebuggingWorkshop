@@ -31,7 +31,7 @@ public class BookingApp extends JFrame {
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
     private final JSpinner endHour = new JSpinner(new SpinnerNumberModel(10, 1, 24, 1));
     private final JComboBox<String> timeFilter = new JComboBox<>(new String[] {
-            "All bookings", "Morning starts", "Afternoon starts"
+            "All bookings", "Morning (before 12:00)", "Afternoon (12:00 onward)"
     });
     private final JLabel count = new JLabel("Showing 0 of 0 bookings · 0 hours");
     private final JLabel message = new JLabel("Choose whole hours for a booking.");
@@ -55,7 +55,7 @@ public class BookingApp extends JFrame {
         JLabel title = new JLabel("Room bookings");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 27f));
         title.setForeground(ink);
-        JLabel subtitle = new JLabel("Plan your day, one hour at a time.");
+        JLabel subtitle = new JLabel("Plan your day in whole hours.");
         subtitle.setForeground(muted);
         header.add(eyebrow);
         header.add(Box.createVerticalStrut(4));
@@ -144,20 +144,20 @@ public class BookingApp extends JFrame {
             startHour.commitEdit();
             endHour.commitEdit();
         } catch (ParseException exception) {
-            message.setText("Enter valid whole hours before adding a booking.");
+            showMessage("Enter valid whole hours before adding a booking.", true);
             return;
         }
         int start = (Integer) startHour.getValue();
         int end = (Integer) endHour.getValue();
         if (start < 0 || end > 24 || start >= end) {
-            message.setText("Choose a start before the end, between 0 and 24.");
+            showMessage("Choose a start before the end, between 0 and 24.", true);
             return;
         }
         if (store.addBooking(start, end)) {
-            message.setText("Booking added.");
+            showMessage("Booking added.", false);
             refreshBookings();
         } else {
-            message.setText("Booking rejected: that time conflicts with an existing booking.");
+            showMessage("Booking rejected: that time conflicts with an existing booking.", true);
         }
     }
 
@@ -183,18 +183,19 @@ public class BookingApp extends JFrame {
                 .mapToInt(booking -> booking.getEndHour() - booking.getStartHour())
                 .sum();
         count.setText("Showing " + visibleBookings.size() + " of " + allBookings.size()
-                + " bookings · " + hours + (hours == 1 ? " hour" : " hours"));
+                + (allBookings.size() == 1 ? " booking · " : " bookings · ")
+                + hours + (hours == 1 ? " hour" : " hours"));
     }
 
     private void removeBooking() {
         DatePeriod selected = bookingList.getSelectedValue();
         if (selected == null) {
-            message.setText("Select a booking to remove.");
+            showMessage("Select a booking to remove.", true);
             return;
         }
         store.removeBooking(selected);
         refreshBookings();
-        message.setText("Booking removed.");
+        showMessage("Booking removed.", false);
     }
 
     private void addExamples() {
@@ -203,7 +204,7 @@ public class BookingApp extends JFrame {
         if (store.addBooking(11, 12)) added++;
         if (store.addBooking(14, 16)) added++;
         refreshBookings();
-        message.setText("Added " + added + " of 3 example bookings.");
+        showMessage("Added " + added + " of 3 example bookings.", false);
     }
 
     private void clearBookings() {
@@ -212,8 +213,13 @@ public class BookingApp extends JFrame {
         if (answer == JOptionPane.YES_OPTION) {
             store.clearBookings();
             refreshBookings();
-            message.setText("All bookings removed.");
+            showMessage("All bookings removed.", false);
         }
+    }
+
+    private void showMessage(String text, boolean problem) {
+        message.setText(text);
+        message.setForeground(problem ? new Color(174, 45, 54) : new Color(91, 107, 130));
     }
 
     public static void main(String[] args) {
