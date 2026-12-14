@@ -24,7 +24,7 @@ public class BookingStore {
         for (DatePeriod existing : bookings) {
             int existingStart = existing.getStartHour();
             int existingEnd = existing.getEndHour();
-            boolean overlaps = requestedStart < existingEnd && existingStart <= requestedEnd;
+            boolean overlaps = requestedStart < existingEnd && existingStart < requestedEnd;
             if (overlaps) {
                 return false;
             }
