@@ -23,6 +23,7 @@ public class BookingApp extends JFrame {
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
     private final JSpinner endHour = new JSpinner(new SpinnerNumberModel(10, 1, 24, 1));
     private final JCheckBox morningOnly = new JCheckBox("Morning starts only");
+    private final JLabel count = new JLabel("Showing 0 of 0 bookings");
     private final JLabel message = new JLabel("Choose whole hours for a booking.");
 
     public BookingApp() {
@@ -44,6 +45,7 @@ public class BookingApp extends JFrame {
         JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT));
         morningOnly.addActionListener(event -> refreshBookings());
         options.add(morningOnly);
+        options.add(count);
 
         JPanel controls = new JPanel(new BorderLayout());
         controls.add(entry, BorderLayout.NORTH);
@@ -70,7 +72,8 @@ public class BookingApp extends JFrame {
 
     private void refreshBookings() {
         listModel.clear();
-        List<DatePeriod> visibleBookings = store.getBookings();
+        List<DatePeriod> allBookings = store.getBookings();
+        List<DatePeriod> visibleBookings = allBookings;
         if (morningOnly.isSelected()) {
             visibleBookings = visibleBookings.stream()
                     .filter(booking -> booking.getStartHour() < 12)
@@ -79,6 +82,7 @@ public class BookingApp extends JFrame {
         for (DatePeriod booking : visibleBookings) {
             listModel.addElement(booking);
         }
+        count.setText("Showing " + visibleBookings.size() + " of " + allBookings.size() + " bookings");
     }
 
     private void removeBooking() {
