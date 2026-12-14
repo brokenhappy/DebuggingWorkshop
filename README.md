@@ -9,6 +9,6 @@ mvn test
 java -cp target/classes com.woutwerkman.debuggingworkshop.BookingApp
 ```
 
-Alternatively, run `BookingApp.main` from IntelliJ. Add whole-hour bookings, remove a selected booking, filter for morning starts, see the visible count, or clear all bookings. The list is in memory and resets when the app closes. `DatePeriod` holds the hours; `BookingStore` is the in-memory data access object. The morning filter uses the Stream API.
+Alternatively, run `BookingApp.main` from IntelliJ. Add whole-hour bookings or up to three examples, remove a selected booking, filter by morning or afternoon start, or clear all bookings. The list is sorted by start time and shows the visible count and total hours. The examples are added to the current list; existing bookings are not replaced. Everything is in memory and resets when the app closes. `DatePeriod` holds the hours; `BookingStore` is the in-memory data access object. The filter, ordering, and total use the Stream API.
 
 The checkout starts with the proposed **partial patch** and a passing starter suite. It intentionally still rejects one valid back-to-back booking: use [PRESENTER.md](PRESENTER.md) for the exercise and the four selectable states.

@@ -8,7 +8,7 @@ Open `pom.xml` in IntelliJ IDEA as a Maven project and import it. In File → Pr
 
 `DatePeriod` holds the start and end hours. `BookingStore` is an in-memory data access object. Its `addBooking(start, end)` checks existing bookings and **changes the list** only when the request is valid and does not overlap. It returns `true` when the booking was added and `false` when rejected. The store accepts whole hours from 0 to 24 and requires start to be before end; 24 means midnight at the end of the day. The `addBooking` method fits on one screen.
 
-Optionally launch `BookingApp.main` in IntelliJ, or run `mvn test` followed by `java -cp target/classes com.woutwerkman.debuggingworkshop.BookingApp`. The window can add or remove bookings, filter by morning start using the Stream API, show a count and clear the list. Clearing removes even bookings hidden by the filter. All bookings are lost when the window closes. The UI shares the intentionally incomplete check, so the opposite boundary will be rejected until the exercise fix is applied.
+Optionally launch `BookingApp.main` in IntelliJ, or run `mvn test` followed by `java -cp target/classes com.woutwerkman.debuggingworkshop.BookingApp`. The window can add or remove bookings, add examples without replacing the existing list, filter by morning or afternoon start, and clear the list. It shows bookings in start-time order, with a count and total hours for the visible entries; these operations use the Stream API. Clearing removes even bookings hidden by the filter. All bookings are lost when the window closes. The UI shares the intentionally incomplete check, so the opposite boundary will be rejected until the exercise fix is applied.
 
 ### Reliable demo states
 
