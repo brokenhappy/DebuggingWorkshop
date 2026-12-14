@@ -5,40 +5,36 @@ import java.util.List;
 
 /** An in-memory store of booking periods. */
 public class BookingStore {
-    private final List<DatePeriod> bookings = new ArrayList<>();
+    private final List<Booking> bookings = new ArrayList<>();
 
     public BookingStore() {
     }
 
-    // The file loader has already checked these saved bookings.
-    BookingStore(List<DatePeriod> savedBookings) {
+    BookingStore(List<Booking> savedBookings) {
         bookings.addAll(savedBookings);
     }
 
     // Returns true only when the booking was added.
-    public boolean addBooking(int requestedStart, int requestedEnd) {
-        if (requestedStart < 0 || requestedEnd > 24 || requestedStart >= requestedEnd) {
+    public boolean addBooking(Booking requested) {
+        if (requested == null) return false;
+        if (requested.getStartHour() < 0 || requested.getEndHour() > 24 || requested.getStartHour() >= requested.getEndHour()) {
             return false;
         }
 
-        for (DatePeriod existing : bookings) {
-            int existingStart = existing.getStartHour();
-            int existingEnd = existing.getEndHour();
-            boolean overlaps = requestedStart < existingEnd && existingStart < requestedEnd;
-            if (overlaps) {
-                return false;
-            }
+        boolean overlaps = bookings.stream().anyMatch(requested::overlaps);
+        if (overlaps) {
+            return false;
         }
 
-        bookings.add(new DatePeriod(requestedStart, requestedEnd));
+        bookings.add(requested);
         return true;
     }
 
-    public List<DatePeriod> getBookings() {
+    public List<Booking> getBookings() {
         return new ArrayList<>(bookings);
     }
 
-    public boolean removeBooking(DatePeriod booking) {
+    public boolean removeBooking(Booking booking) {
         return bookings.remove(booking);
     }
 

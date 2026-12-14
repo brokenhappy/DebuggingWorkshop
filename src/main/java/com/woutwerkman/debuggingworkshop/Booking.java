@@ -1,11 +1,11 @@
 package com.woutwerkman.debuggingworkshop;
 
 /** A booking's start and end, expressed as whole hours. */
-public class DatePeriod {
+public final class Booking {
     private final int startHour;
     private final int endHour;
 
-    public DatePeriod(int startHour, int endHour) {
+    public Booking(int startHour, int endHour) {
         this.startHour = startHour;
         this.endHour = endHour;
     }
@@ -16,6 +16,10 @@ public class DatePeriod {
 
     public int getEndHour() {
         return endHour;
+    }
+
+    public boolean overlaps(Booking existing) {
+        return startHour < existing.endHour && existing.startHour < endHour;
     }
 
     @Override
