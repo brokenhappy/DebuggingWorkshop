@@ -35,7 +35,7 @@ For preflight, check all four states in order and reset to `partial` before pres
 | 13–15 min | Run the new test: it fails with expected `true`, actual `false`. Run the full suite if useful: 6 tests, 1 failure. |
 | 15–20 min | Debug the failing test as described below. Ask a student which comparison gives the wrong result and why. |
 | 20–24 min | Change the second `<=` to `<`, stop debugging and rerun the full suite. All 6 tests pass, including the genuine-overlap test. |
-| 24–28 min | Show the project’s GitHub issue and pull request. Explain the reviewer and CI in the context of the team project. |
+| 24–28 min | Show [issue #1](https://github.com/brokenhappy/DebuggingWorkshop/issues/1) and [pull request #4](https://github.com/brokenhappy/DebuggingWorkshop/pull/4). Explain the reviewer and CI in the context of the team project. |
 | 28–30 min | Ask the final question at the end of this guide; invite one or two answers. |
 
 The example already in the starter suite is:
@@ -79,7 +79,7 @@ mvn -Dtest='BookingStoreTest#requestEndingAtExistingStartIsAllowed' test
 
 ### Connect to the team project (4 minutes)
 
-Open the project’s [issues](https://github.com/brokenhappy/DebuggingWorkshop/issues) and [pull requests](https://github.com/brokenhappy/DebuggingWorkshop/pulls). A pull request proposes changes for a teammate to review before merging; the reviewer checks the code and tests. GitHub Actions is the CI service and runs `mvn test` on pushes and pull requests. Show the checks on the real pull request and connect this feedback loop to the students’ team project.
+Open [issue #1](https://github.com/brokenhappy/DebuggingWorkshop/issues/1) and [pull request #4](https://github.com/brokenhappy/DebuggingWorkshop/pull/4). A pull request proposes changes for a teammate to review before merging; the reviewer checks the code and tests. GitHub Actions is the CI service and runs `mvn test` on pushes and pull requests. Show the pull request’s changes and checks, and connect this feedback loop to the students’ team project.
 
 ## Optional pair exercise: 15 additional minutes
 
