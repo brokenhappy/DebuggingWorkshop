@@ -1,7 +1,7 @@
 package com.woutwerkman.debuggingworkshop;
 
 /** A booking's start and end, expressed as whole hours. */
-public class Booking {
+public final class Booking {
     private final int startHour;
     private final int endHour;
 

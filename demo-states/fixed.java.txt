@@ -16,7 +16,10 @@ public class BookingStore {
     }
 
     // Returns true only when the booking was added.
-    public boolean addBooking(int requestedStart, int requestedEnd) {
+    public boolean addBooking(Booking requested) {
+        if (requested == null) return false;
+        int requestedStart = requested.getStartHour();
+        int requestedEnd = requested.getEndHour();
         if (requestedStart < 0 || requestedEnd > 24 || requestedStart >= requestedEnd) {
             return false;
         }
@@ -30,7 +33,7 @@ public class BookingStore {
             }
         }
 
-        bookings.add(new Booking(requestedStart, requestedEnd));
+        bookings.add(requested);
         return true;
     }
 

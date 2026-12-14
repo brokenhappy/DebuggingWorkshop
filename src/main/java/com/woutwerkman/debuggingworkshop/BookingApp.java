@@ -182,7 +182,7 @@ public class BookingApp extends JFrame {
             showMessage("Choose a start before the end, between 0 and 24.", true);
             return;
         }
-        if (store.addBooking(start, end)) {
+        if (store.addBooking(new Booking(start, end))) {
             setUnsavedChanges(true);
             showMessage("Booking added.", false);
             refreshBookings();
@@ -231,9 +231,9 @@ public class BookingApp extends JFrame {
 
     private void addExamples() {
         int added = 0;
-        if (store.addBooking(9, 10)) added++;
-        if (store.addBooking(11, 12)) added++;
-        if (store.addBooking(14, 16)) added++;
+        if (store.addBooking(new Booking(9, 10))) added++;
+        if (store.addBooking(new Booking(11, 12))) added++;
+        if (store.addBooking(new Booking(14, 16))) added++;
         if (added > 0) setUnsavedChanges(true);
         refreshBookings();
         showMessage("Added " + added + " of 3 example bookings.", false);
