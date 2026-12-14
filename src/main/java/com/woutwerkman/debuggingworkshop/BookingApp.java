@@ -2,8 +2,10 @@ package com.woutwerkman.debuggingworkshop;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -20,6 +22,7 @@ public class BookingApp extends JFrame {
     private final JList<DatePeriod> bookingList = new JList<>(listModel);
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
     private final JSpinner endHour = new JSpinner(new SpinnerNumberModel(10, 1, 24, 1));
+    private final JCheckBox morningOnly = new JCheckBox("Morning starts only");
     private final JLabel message = new JLabel("Choose whole hours for a booking.");
 
     public BookingApp() {
@@ -38,7 +41,14 @@ public class BookingApp extends JFrame {
         JButton remove = new JButton("Remove selected");
         remove.addActionListener(event -> removeBooking());
         entry.add(remove);
-        add(entry, BorderLayout.NORTH);
+        JPanel options = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        morningOnly.addActionListener(event -> refreshBookings());
+        options.add(morningOnly);
+
+        JPanel controls = new JPanel(new BorderLayout());
+        controls.add(entry, BorderLayout.NORTH);
+        controls.add(options, BorderLayout.SOUTH);
+        add(controls, BorderLayout.NORTH);
 
         add(new JScrollPane(bookingList), BorderLayout.CENTER);
         add(message, BorderLayout.SOUTH);
@@ -60,7 +70,13 @@ public class BookingApp extends JFrame {
 
     private void refreshBookings() {
         listModel.clear();
-        for (DatePeriod booking : store.getBookings()) {
+        List<DatePeriod> visibleBookings = store.getBookings();
+        if (morningOnly.isSelected()) {
+            visibleBookings = visibleBookings.stream()
+                    .filter(booking -> booking.getStartHour() < 12)
+                    .toList();
+        }
+        for (DatePeriod booking : visibleBookings) {
             listModel.addElement(booking);
         }
     }
