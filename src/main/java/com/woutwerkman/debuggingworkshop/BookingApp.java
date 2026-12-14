@@ -5,6 +5,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.text.ParseException;
@@ -50,7 +52,13 @@ public class BookingApp extends JFrame {
         super("Study room bookings");
         bookingFile = file.toAbsolutePath();
         store = new BookingStore(BookingFile.load(bookingFile));
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent event) {
+                closeWindow();
+            }
+        });
         setLayout(new BorderLayout(0, 16));
         Color background = new Color(245, 247, 251);
         Color ink = new Color(27, 38, 59);
@@ -268,6 +276,20 @@ public class BookingApp extends JFrame {
             JOptionPane.showMessageDialog(this, "Could not save bookings to " + bookingFile
                     + ".\n" + exception.getMessage(), "Save failed", JOptionPane.ERROR_MESSAGE);
             return false;
+        }
+    }
+
+    private void closeWindow() {
+        if (!unsavedChanges) {
+            dispose();
+            return;
+        }
+        int answer = JOptionPane.showConfirmDialog(this, "Save changes before closing?",
+                "Unsaved changes", JOptionPane.YES_NO_CANCEL_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            if (saveChanges()) dispose();
+        } else if (answer == JOptionPane.NO_OPTION) {
+            dispose();
         }
     }
 
