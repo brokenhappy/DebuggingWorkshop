@@ -280,17 +280,17 @@ public class BookingApp extends JFrame {
     }
 
     private void closeWindow() {
-        if (!unsavedChanges) {
-            dispose();
-            return;
+        if (unsavedChanges) {
+            int answer = JOptionPane.showConfirmDialog(this, "Save changes before closing?",
+                    "Unsaved changes", JOptionPane.YES_NO_CANCEL_OPTION);
+            if (answer == JOptionPane.YES_OPTION) {
+                if (!saveChanges()) return;
+            } else if (answer != JOptionPane.NO_OPTION) {
+                return;
+            }
         }
-        int answer = JOptionPane.showConfirmDialog(this, "Save changes before closing?",
-                "Unsaved changes", JOptionPane.YES_NO_CANCEL_OPTION);
-        if (answer == JOptionPane.YES_OPTION) {
-            if (saveChanges()) dispose();
-        } else if (answer == JOptionPane.NO_OPTION) {
-            dispose();
-        }
+        // JFrame exits after the close listener returns.
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
     private static Path defaultBookingFile() {
