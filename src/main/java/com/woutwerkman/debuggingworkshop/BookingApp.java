@@ -17,6 +17,7 @@ import javax.swing.SwingUtilities;
 public class BookingApp extends JFrame {
     private final BookingStore store = new BookingStore();
     private final DefaultListModel<DatePeriod> listModel = new DefaultListModel<>();
+    private final JList<DatePeriod> bookingList = new JList<>(listModel);
     private final JSpinner startHour = new JSpinner(new SpinnerNumberModel(9, 0, 23, 1));
     private final JSpinner endHour = new JSpinner(new SpinnerNumberModel(10, 1, 24, 1));
     private final JLabel message = new JLabel("Choose whole hours for a booking.");
@@ -34,9 +35,11 @@ public class BookingApp extends JFrame {
         JButton add = new JButton("Add booking");
         add.addActionListener(event -> addBooking());
         entry.add(add);
+        JButton remove = new JButton("Remove selected");
+        remove.addActionListener(event -> removeBooking());
+        entry.add(remove);
         add(entry, BorderLayout.NORTH);
 
-        JList<DatePeriod> bookingList = new JList<>(listModel);
         add(new JScrollPane(bookingList), BorderLayout.CENTER);
         add(message, BorderLayout.SOUTH);
 
@@ -60,6 +63,17 @@ public class BookingApp extends JFrame {
         for (DatePeriod booking : store.getBookings()) {
             listModel.addElement(booking);
         }
+    }
+
+    private void removeBooking() {
+        DatePeriod selected = bookingList.getSelectedValue();
+        if (selected == null) {
+            message.setText("Select a booking to remove.");
+            return;
+        }
+        store.removeBooking(selected);
+        refreshBookings();
+        message.setText("Booking removed.");
     }
 
     public static void main(String[] args) {
