@@ -28,12 +28,16 @@ class BookingFileTest {
 
         List<DatePeriod> restored = BookingFile.load(file);
         assertEquals(2, restored.size());
-        assertEquals("11:00 - 12:00", restored.get(0).toString());
-        assertEquals("10:00 - 11:00", restored.get(1).toString());
+        assertEquals(11, restored.get(0).getStartHour());
+        assertEquals(12, restored.get(0).getEndHour());
+        assertEquals(10, restored.get(1).getStartHour());
+        assertEquals(11, restored.get(1).getEndHour());
 
         BookingFile.save(file, List.of(new DatePeriod(14, 16)));
-        assertEquals("14:00 - 16:00", BookingFile.load(file).get(0).toString());
-        assertEquals(1, BookingFile.load(file).size());
+        List<DatePeriod> updated = BookingFile.load(file);
+        assertEquals(1, updated.size());
+        assertEquals(14, updated.get(0).getStartHour());
+        assertEquals(16, updated.get(0).getEndHour());
     }
 
     @Test
@@ -45,6 +49,9 @@ class BookingFileTest {
 
         Files.writeString(file, "9,11\n10,12\n");
         assertThrows(IOException.class, () -> BookingFile.load(file));
+        assertEquals("9,11\n10,12\n", Files.readString(file));
+        assertThrows(IOException.class, () -> BookingFile.save(file,
+                List.of(new DatePeriod(9, 11), new DatePeriod(10, 12))));
         assertEquals("9,11\n10,12\n", Files.readString(file));
     }
 }
