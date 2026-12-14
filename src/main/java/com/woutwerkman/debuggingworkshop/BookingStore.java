@@ -24,11 +24,7 @@ public class BookingStore {
             return false;
         }
 
-        boolean overlaps = bookings.stream().anyMatch(existing -> {
-            int existingStart = existing.getStartHour();
-            int existingEnd = existing.getEndHour();
-            return requestedStart < existingEnd && existingStart <= requestedEnd;
-        });
+        boolean overlaps = bookings.stream().anyMatch(requested::overlaps);
         if (overlaps) {
             return false;
         }
