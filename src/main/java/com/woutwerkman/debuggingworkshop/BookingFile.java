@@ -65,10 +65,10 @@ class BookingFile {
         if (start < 0 || end > 24 || start >= end) {
             throw new IOException("Booking hours must be between 0 and 24, with start before end");
         }
-        for (Booking other : existing) {
-            if (start < other.getEndHour() && other.getStartHour() < end) {
-                throw new IOException("Saved bookings overlap");
-            }
+        boolean overlaps = existing.stream().anyMatch(other ->
+                start < other.getEndHour() && other.getStartHour() < end);
+        if (overlaps) {
+            throw new IOException("Saved bookings overlap");
         }
     }
 }

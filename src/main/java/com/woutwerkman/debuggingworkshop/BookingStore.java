@@ -24,13 +24,13 @@ public class BookingStore {
             return false;
         }
 
-        for (Booking existing : bookings) {
+        boolean overlaps = bookings.stream().anyMatch(existing -> {
             int existingStart = existing.getStartHour();
             int existingEnd = existing.getEndHour();
-            boolean overlaps = requestedStart < existingEnd && existingStart <= requestedEnd;
-            if (overlaps) {
-                return false;
-            }
+            return requestedStart < existingEnd && existingStart <= requestedEnd;
+        });
+        if (overlaps) {
+            return false;
         }
 
         bookings.add(requested);
