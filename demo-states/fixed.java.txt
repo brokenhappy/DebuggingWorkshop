@@ -3,9 +3,17 @@ package com.woutwerkman.debuggingworkshop;
 import java.util.ArrayList;
 import java.util.List;
 
-/** An in-memory store; nothing is saved after the app closes. */
+/** An in-memory store of booking periods. */
 public class BookingStore {
     private final List<DatePeriod> bookings = new ArrayList<>();
+
+    public BookingStore() {
+    }
+
+    // The file loader has already checked these saved bookings.
+    BookingStore(List<DatePeriod> savedBookings) {
+        bookings.addAll(savedBookings);
+    }
 
     // Returns true only when the booking was added.
     public boolean addBooking(int requestedStart, int requestedEnd) {
