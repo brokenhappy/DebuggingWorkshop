@@ -27,7 +27,7 @@ For preflight, check all four states in order and reset to `partial` before pres
 
 | Time | What to do |
 | --- | --- |
-| 0–3 min | Begin on `partial`. A student requests 11:00–12:00; an existing booking ends at 11:00. Back-to-back bookings should be allowed, genuine overlaps rejected. Show the original `requestedStart <= existingEnd && existingStart <= requestedEnd`, then point out that the proposed patch changes only the first `<=` to `<`. |
+| 0–3 min | Begin on `partial`. A student requests 11:00–12:00; an existing booking ends at 11:00. Back-to-back bookings should be allowed, genuine overlaps rejected. Show the original `requestedStart <= existingEnd && existingStart <= requestedEnd`. In the method, those values are `startHour`, `existing.endHour`, `existing.startHour`, and `endHour`; the proposed patch changes only the first `<=` to `<`. |
 | 3–6 min | Run `BookingStoreTest`: all three starter tests are green. Show `requestStartingAtExistingEndIsAllowed` as the one example to copy. Explain: `@Test` marks a JUnit test; `assertTrue` checks that the result is true and fails otherwise, `assertFalse` checks for false, and `assertEquals` compares the expected and actual values. The test first adds an existing booking, then checks the request was added and the list contains two bookings. Another starter test confirms an actual overlap is rejected and does not get added; the third rejects invalid bookings. Green means these tests passed, not that every possible case was checked. |
 | 6–7 min | Give pairs exactly one minute: **“What input would make you reject this patch?”** They can talk or write; no computer is needed. |
 | 7–10 min | Ask for the existing and requested start and end hours and the expected result before showing the assertion. Elicit request 10:00–11:00, existing booking 11:00–12:00; `addBooking` should return `true` and add it. Draw the intervals if helpful. |
@@ -72,9 +72,9 @@ mvn -Dtest='BookingStoreTest#requestEndingAtExistingStartIsAllowed' test
 
 ### Debug in IntelliJ IDEA
 
-1. In `Booking.java`, click the gutter beside `return requestedStart < existingEnd && existingStart <= requestedEnd;` inside `overlaps` to add **one line breakpoint**. A breakpoint pauses execution before that line runs so the current values can be inspected.
+1. In `Booking.java`, click the gutter beside `return startHour < existing.endHour && existing.startHour <= endHour;` inside `overlaps` to add **one line breakpoint**. A breakpoint pauses execution before that line runs so the current values can be inspected.
 2. Click the gutter icon beside `requestEndingAtExistingStartIsAllowed` and choose **Debug**. The first call adds the existing booking without reaching the breakpoint because the list is empty; the second call pauses on the overlap line. Open the Debug tool window's **Variables** view if it is not already visible.
-3. Read the values: `requestedStart = 10`, `requestedEnd = 11`, `existingStart = 11`, `existingEnd = 12`. Ask a student which comparison gives the wrong result. With these values, `10 < 12` is true and `11 <= 11` is also true. The second comparison treats touching endpoints as an overlap; `11 < 11` should be false. The method therefore rejects instead of adding the request.
+3. Expand `this` (the request) and `existing` in Variables. Read `this.startHour = 10`, `this.endHour = 11`, `existing.startHour = 11`, and `existing.endHour = 12`. Ask a student which comparison gives the wrong result. With these values, `10 < 12` is true and `11 <= 11` is also true. The second comparison treats touching endpoints as an overlap; `11 < 11` should be false. The method therefore rejects instead of adding the request.
 4. Stop the debug session and remove the breakpoint. Replace the **second** `<=` with `<`. Run `BookingStoreTest` via the test class gutter icon (4 tests pass) or the full suite with `mvn test` (8 tests pass).
 
 ### Connect to the team project (4 minutes)
