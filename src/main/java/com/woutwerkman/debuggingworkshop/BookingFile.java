@@ -1,0 +1,74 @@
+package com.woutwerkman.debuggingworkshop;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Reads and writes one start,end pair per line. */
+class BookingFile {
+    static List<DatePeriod> load(Path file) throws IOException {
+        List<DatePeriod> bookings = new ArrayList<>();
+        if (Files.notExists(file)) {
+            return bookings;
+        }
+
+        List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        for (int i = 0; i < lines.size(); i++) {
+            String[] hours = lines.get(i).split(",", -1);
+            if (hours.length != 2) {
+                throw new IOException("Invalid booking on line " + (i + 1));
+            }
+            try {
+                DatePeriod booking = new DatePeriod(Integer.parseInt(hours[0].trim()),
+                        Integer.parseInt(hours[1].trim()));
+                checkBooking(booking, bookings);
+                bookings.add(booking);
+            } catch (NumberFormatException exception) {
+                throw new IOException("Invalid hours on line " + (i + 1), exception);
+            }
+        }
+        return bookings;
+    }
+
+    static void save(Path file, List<DatePeriod> bookings) throws IOException {
+        StringBuilder text = new StringBuilder();
+        List<DatePeriod> checked = new ArrayList<>();
+        for (DatePeriod booking : bookings) {
+            checkBooking(booking, checked);
+            checked.add(booking);
+            text.append(booking.getStartHour()).append(',').append(booking.getEndHour()).append('\n');
+        }
+
+        Path destination = file.toAbsolutePath();
+        Path temporary = Files.createTempFile(destination.getParent(), ".bookings-", ".tmp");
+        try {
+            Files.writeString(temporary, text, StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException exception) {
+                Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static void checkBooking(DatePeriod booking, List<DatePeriod> existing) throws IOException {
+        int start = booking.getStartHour();
+        int end = booking.getEndHour();
+        if (start < 0 || end > 24 || start >= end) {
+            throw new IOException("Booking hours must be between 0 and 24, with start before end");
+        }
+        for (DatePeriod other : existing) {
+            if (start < other.getEndHour() && other.getStartHour() < end) {
+                throw new IOException("Saved bookings overlap");
+            }
+        }
+    }
+}

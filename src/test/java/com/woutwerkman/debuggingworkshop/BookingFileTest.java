@@ -1,0 +1,50 @@
+package com.woutwerkman.debuggingworkshop;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class BookingFileTest {
+    @TempDir
+    Path directory;
+
+    @Test
+    void missingFileStartsWithNoBookings() throws IOException {
+        assertTrue(BookingFile.load(directory.resolve("bookings.csv")).isEmpty());
+    }
+
+    @Test
+    void savesAndRestoresTouchingBookings() throws IOException {
+        Path file = directory.resolve("bookings.csv");
+        BookingFile.save(file, List.of(new DatePeriod(11, 12), new DatePeriod(10, 11)));
+
+        List<DatePeriod> restored = BookingFile.load(file);
+        assertEquals(2, restored.size());
+        assertEquals("11:00 - 12:00", restored.get(0).toString());
+        assertEquals("10:00 - 11:00", restored.get(1).toString());
+
+        BookingFile.save(file, List.of(new DatePeriod(14, 16)));
+        assertEquals("14:00 - 16:00", BookingFile.load(file).get(0).toString());
+        assertEquals(1, BookingFile.load(file).size());
+    }
+
+    @Test
+    void rejectsInvalidFilesWithoutChangingThem() throws IOException {
+        Path file = directory.resolve("bookings.csv");
+        Files.writeString(file, "9,10\nnot,a number\n");
+        assertThrows(IOException.class, () -> BookingFile.load(file));
+        assertEquals("9,10\nnot,a number\n", Files.readString(file));
+
+        Files.writeString(file, "9,11\n10,12\n");
+        assertThrows(IOException.class, () -> BookingFile.load(file));
+        assertEquals("9,11\n10,12\n", Files.readString(file));
+    }
+}
