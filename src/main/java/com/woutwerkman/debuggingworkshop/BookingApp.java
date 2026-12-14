@@ -9,6 +9,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
@@ -46,6 +47,9 @@ public class BookingApp extends JFrame {
         morningOnly.addActionListener(event -> refreshBookings());
         options.add(morningOnly);
         options.add(count);
+        JButton clear = new JButton("Clear all");
+        clear.addActionListener(event -> clearBookings());
+        options.add(clear);
 
         JPanel controls = new JPanel(new BorderLayout());
         controls.add(entry, BorderLayout.NORTH);
@@ -94,6 +98,16 @@ public class BookingApp extends JFrame {
         store.removeBooking(selected);
         refreshBookings();
         message.setText("Booking removed.");
+    }
+
+    private void clearBookings() {
+        int answer = JOptionPane.showConfirmDialog(this, "Remove all bookings?",
+                "Clear bookings", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            store.clearBookings();
+            refreshBookings();
+            message.setText("All bookings removed.");
+        }
     }
 
     public static void main(String[] args) {
