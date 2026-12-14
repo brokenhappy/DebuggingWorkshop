@@ -17,4 +17,9 @@ public class DatePeriod {
     public int getEndHour() {
         return endHour;
     }
+
+    @Override
+    public String toString() {
+        return String.format("%02d:00 - %02d:00", startHour, endHour);
+    }
 }
